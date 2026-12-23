@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/manrope';
+import {Content, frontmatter as p} from '../content/profil.md';
+import '../style.css';
+
+const name = p.imie + ' ' + p.nazwisko;
+const {sin,cos} = Math;
+// Warstwice generowane podczas kompilacji
+function contour(i:number) {
+  const t = i / 90;
+  return Array.from({length:101}, (_,j)=>{
+    const x = j * 5;
+    const y = 205 + 285*t + 55*cos(x/74+7*t) + 22*sin(x/38-5*t)
+      + 8*cos(x/20+9*t) + 3*sin(x/8+14*t);
+    return (j?'L':'M') + x + ' ' + y.toFixed(1);
+  }).join('') + 'V520H0Z';
+}
+---
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width"/>
+  <meta name="description" content={p.opis}/>
+  <title>{name}</title>
+</head>
+<body>
+<header>
+  <a class="logo" href="#start" aria-label={name}>{p.imie[0]}{p.nazwisko[0]}<span>.</span></a>
+  <nav><a href="#o-mnie">O mnie</a><a href="#projekty">Projekty</a><a href={p.github}>GitHub ↗</a></nav>
+</header>
+<main id="start">
+  <article>
+    <div>
+      <small><i></i> Cześć, jestem</small>
+      <h1>{p.imie}<br/>{p.nazwisko}<span>.</span></h1>
+      <p>{p.opis}</p>
+      <a class="button" href="#projekty">Moje projekty <b>↓</b></a>
+    </div>
+    <svg viewBox="0 0 500 500" aria-hidden="true">
+      <defs><clipPath id="frame"><circle cx="250" cy="250" r="244"/></clipPath></defs>
+      <g clip-path="url(#frame)">
+        <rect width="500" height="500" fill="#eae7df"/>
+        <circle cx="300" cy="162" r="104" fill="#ff5326"/>
+        {Array.from({length:91},(_,i)=><path d={contour(i)} fill="#f9f8f3" stroke="#181915" stroke-width={1+i*.019}/>)}
+      </g>
+    </svg>
+  </article>
+  <section id="o-mnie"><h2><span>01</span> O mnie</h2><div><Content/></div></section>
+  <section id="projekty"><h2><span>02</span> Projekty</h2>
+    <div>{p.projekty.map((item:{url:string,nazwa:string,opis:string})=>
+      <a class="project" href={item.url}><strong>{item.nazwa} ↗</strong><p>{item.opis}</p></a>)}</div>
+  </section>
+</main>
+<footer>© {new Date().getFullYear()} {name}<a href="#start">Do góry ↑</a></footer>
+</body>
+</html>

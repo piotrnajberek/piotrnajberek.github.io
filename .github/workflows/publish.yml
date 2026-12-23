@@ -1,5 +1,6 @@
 name: Publish branch sites
 on:
+  push:
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
@@ -25,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public
-          git clone --no-checkout https://github.com/piotrnajberek/auto.git source
+          git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" source
           cd source
           while IFS= read -r branch; do
             git fetch --depth=1 origin "refs/heads/$branch:refs/remotes/origin/$branch"
