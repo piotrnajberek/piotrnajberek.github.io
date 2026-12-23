@@ -1,0 +1,55 @@
+name: Publish branch sites
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build all branches into one Pages artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public
+          git clone --no-checkout https://github.com/piotrnajberek/auto.git source
+          cd source
+          while IFS= read -r branch; do
+            git fetch --depth=1 origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git checkout --force "refs/remotes/origin/$branch"
+            if [[ "$branch" == "main" ]]; then
+              target=""
+            elif [[ "$branch" == */main ]]; then
+              target="${branch%/main}"
+            else
+              target="$branch"
+            fi
+            if [[ -n "$target" ]]; then
+              export ASTRO_BASE="/$target/"
+            else
+              export ASTRO_BASE="/"
+            fi
+            npm ci
+            npm run build
+            mkdir -p "../public/$target"
+            cp -a dist/. "../public/$target/"
+          done < <(git ls-remote --heads origin | sed 's#.*refs/heads/##' | sort)
+          touch ../public/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
